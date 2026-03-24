@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramesh Jayakumar — Molecular & Cellular Biotechnology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #020c02;
+    --dark: #040f04;
+    --panel: #071307;
+    --green: #00ff41;
+    --green-dim: #00c832;
+    --green-faint: rgba(0,255,65,0.07);
+    --green-border: rgba(0,255,65,0.15);
+    --green-glow: rgba(0,255,65,0.4);
+    --muted: #3a6b3a;
+    --text: #b8f0b8;
+    --white: #d4f7d4;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+
+  #phage-cursor {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,65,0.012) 2px, rgba(0,255,65,0.012) 4px);
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 48px;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s;
+  }
+  nav.scrolled {
+    border-color: var(--green-border);
+    background: rgba(2,12,2,0.95);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: 'Share Tech Mono', monospace; font-size: 14px; color: var(--green); text-decoration: none; letter-spacing: 0.1em; }
+  .nav-logo span { color: var(--muted); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dna-bg { position: absolute; inset: 0; overflow: hidden; opacity: 0.15; }
+  .dna-seq {
+    position: absolute; top: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--green);
+    line-height: 1.4; letter-spacing: 0.05em;
+    white-space: pre;
+    animation: dnaScroll linear infinite;
+  }
+  @keyframes dnaScroll { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+
+  .genome-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--green-border) 1px, transparent 1px), linear-gradient(90deg, var(--green-border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 80% at 60% 40%, black 30%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--green); margin-bottom: 20px; opacity: 0; animation: fadeUp 0.7s 0.2s forwards; }
+  .hero-eyebrow::before { content: '// '; color: var(--muted); }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(60px, 9vw, 130px);
+    font-weight: 300; line-height: 0.9; letter-spacing: -0.02em;
+    color: var(--white); margin-bottom: 8px;
+    opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+    text-shadow: 0 0 40px rgba(0,255,65,0.15);
+  }
+  .hero-name em { font-style: italic; color: var(--green); text-shadow: 0 0 30px var(--green-glow); }
+
+  .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; opacity: 0; animation: fadeUp 0.7s 0.5s forwards; }
+  .hero-desc { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 300; color: var(--muted); max-width: 500px; line-height: 1.6; letter-spacing: 0.03em; }
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+
+  .hero-meta { text-align: right; border: 1px solid var(--green-border); padding: 20px 28px; background: var(--green-faint); }
+  .hero-meta p { font-size: 11px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; line-height: 2.2; }
+  .hero-meta .val { color: var(--green); }
+
+  .scroll-indicator { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; animation: fadeIn 1s 1.2s forwards; }
+  .scroll-line { width: 1px; height: 48px; background: linear-gradient(var(--green), transparent); animation: pulse 2s ease-in-out infinite; }
+  .scroll-indicator span { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+
+  section { padding: 100px 48px; max-width: 1400px; margin: 0 auto; }
+
+  .section-header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 64px; padding-bottom: 20px; border-bottom: 1px solid var(--green-border); }
+  .section-num { font-size: 11px; color: var(--green); letter-spacing: 0.2em; }
+  .section-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 4.5vw, 60px); font-weight: 300; color: var(--white); line-height: 1; }
+  .section-header-right { margin-left: auto; font-size: 11px; color: var(--green-border); letter-spacing: 0.1em; }
+
+  .divider { width: calc(100% - 96px); height: 1px; background: var(--green-border); margin: 0 48px; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .about-text { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 300; line-height: 1.8; color: var(--text); letter-spacing: 0.02em; }
+  .about-text em { font-style: italic; color: var(--green); font-weight: 400; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .stat-box { border: 1px solid var(--green-border); padding: 28px 24px; background: var(--green-faint); transition: all 0.3s; position: relative; overflow: hidden; }
+  .stat-box::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: var(--green); transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s; }
+  .stat-box:hover::before { transform: scaleY(1); }
+  .stat-box:hover { border-color: rgba(0,255,65,0.4); }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; color: var(--green); line-height: 1; margin-bottom: 8px; text-shadow: 0 0 20px var(--green-glow); }
+  .stat-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  .expertise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .expertise-card { border: 1px solid var(--green-border); padding: 36px 30px; background: var(--panel); position: relative; overflow: hidden; transition: all 0.3s; }
+  .expertise-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 1px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+  .expertise-card:hover::after { transform: scaleX(1); }
+  .expertise-card:hover { border-color: rgba(0,255,65,0.3); background: rgba(0,255,65,0.05); }
+  .expertise-card-num { font-size: 10px; color: var(--green); letter-spacing: 0.2em; margin-bottom: 16px; display: block; }
+  .expertise-card-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 400; color: var(--white); margin-bottom: 14px; line-height: 1.2; }
+  .expertise-card-desc { font-size: 11px; color: var(--muted); line-height: 1.8; margin-bottom: 20px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 9px; letter-spacing: 0.1em; padding: 3px 9px; border: 1px solid var(--green-border); color: var(--muted); text-transform: uppercase; transition: all 0.2s; }
+  .tag:hover { border-color: var(--green); color: var(--green); }
+
+  .projects-list { display: flex; flex-direction: column; }
+  .project-row { display: grid; grid-template-columns: 60px 1fr 180px 120px; gap: 40px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--green-border); position: relative; transition: all 0.2s; }
+  .project-row:first-child { border-top: 1px solid var(--green-border); }
+  .project-row:hover { background: var(--green-faint); padding-left: 12px; padding-right: 12px; margin: 0 -12px; }
+  .project-num { font-size: 11px; color: var(--green); letter-spacing: 0.1em; padding-top: 4px; }
+  .project-name { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; color: var(--white); line-height: 1.2; margin-bottom: 6px; }
+  .project-assoc { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
+  .project-desc { font-size: 11px; color: var(--muted); line-height: 1.7; }
+  .project-tags { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  .project-date { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; white-space: nowrap; padding-top: 4px; line-height: 1.8; }
+
+  .experience-list { display: flex; flex-direction: column; }
+  .exp-row { display: grid; grid-template-columns: 200px 1fr; gap: 48px; padding: 36px 0; border-bottom: 1px solid var(--green-border); align-items: start; }
+  .exp-row:first-child { border-top: 1px solid var(--green-border); }
+  .exp-date { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); line-height: 1.8; padding-top: 4px; }
+  .exp-location { font-size: 10px; color: rgba(58,107,58,0.6); margin-top: 4px; }
+  .exp-company { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+  .exp-role { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; color: var(--white); margin-bottom: 12px; }
+  .exp-desc { font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+  .edu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+  .edu-card { border: 1px solid var(--green-border); padding: 36px; background: var(--panel); transition: border-color 0.3s; position: relative; overflow: hidden; }
+  .edu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--green), transparent); opacity: 0; transition: opacity 0.3s; }
+  .edu-card:hover::before { opacity: 1; }
+  .edu-card:hover { border-color: rgba(0,255,65,0.3); }
+  .edu-degree { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--white); line-height: 1.3; margin-bottom: 8px; }
+  .edu-school { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+  .edu-meta { font-size: 11px; color: var(--muted); line-height: 1.8; }
+  .edu-grade { position: absolute; top: 32px; right: 32px; font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: rgba(0,255,65,0.2); }
+
+  .certs-strip { border: 1px solid var(--green-border); padding: 28px 36px; background: var(--panel); margin-top: 2px; }
+  .certs-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 16px; }
+  .certs-title::before { content: '// '; color: var(--muted); }
+  .certs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cert-item { font-size: 10px; padding: 4px 12px; border: 1px solid var(--green-border); color: var(--muted); letter-spacing: 0.08em; transition: all 0.2s; }
+  .cert-item:hover { border-color: var(--green); color: var(--green); }
+
+  .skills-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+  .skill-group h3 { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--green-border); }
+  .skill-group h3::before { content: '> '; }
+  .skill-list { display: flex; flex-direction: column; gap: 7px; }
+  .skill-item { font-size: 11px; color: var(--muted); transition: color 0.2s; }
+  .skill-item::before { content: '— '; color: var(--green-border); }
+  .skill-item:hover { color: var(--green); }
+
+  #contact { padding: 100px 48px 80px; max-width: 1400px; margin: 0 auto; }
+  .contact-inner { border: 1px solid var(--green-border); padding: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; background: var(--panel); position: relative; overflow: hidden; }
+  .contact-inner::before { content: ''; position: absolute; top: -50px; right: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,255,65,0.05) 0%, transparent 70%); pointer-events: none; }
+  .contact-headline { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 3.5vw, 56px); font-weight: 300; line-height: 1.1; color: var(--white); margin-bottom: 20px; }
+  .contact-headline em { font-style: italic; color: var(--green); text-shadow: 0 0 20px var(--green-glow); }
+  .contact-sub { font-size: 12px; color: var(--muted); line-height: 1.7; max-width: 400px; }
+  .contact-links { display: flex; flex-direction: column; gap: 2px; }
+  .contact-link { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border: 1px solid var(--green-border); text-decoration: none; color: var(--text); transition: all 0.3s; background: rgba(0,255,65,0.02); }
+  .contact-link:hover { border-color: rgba(0,255,65,0.5); background: rgba(0,255,65,0.07); }
+  .contact-link-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .contact-link-value { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; color: var(--white); }
+  .contact-arrow { margin-left: auto; color: var(--green); font-size: 14px; font-family: 'Share Tech Mono', monospace; }
+
+  footer { border-top: 1px solid var(--green-border); padding: 28px 48px; display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+  .blink { animation: blink 1s step-end infinite; color: var(--green); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    section, #contact { padding: 72px 24px; }
+    #hero { padding: 0 24px 60px; }
+    .about-grid, .expertise-grid, .edu-grid, .skills-wrap, .contact-inner { grid-template-columns: 1fr; gap: 32px; }
+    .project-row, .exp-row { grid-template-columns: 1fr; gap: 12px; }
+    .contact-inner { padding: 40px 28px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .divider { width: calc(100% - 48px); margin: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- T4 BACTERIOPHAGE CURSOR -->
+<svg id="phage-cursor" width="36" height="50" viewBox="0 0 36 50" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="18,2 30,8 30,20 18,26 6,20 6,8" fill="none" stroke="#00ff41" stroke-width="1.2" opacity="0.9"/>
+  <polygon points="18,6 26,10 26,18 18,22 10,18 10,10" fill="rgba(0,255,65,0.08)" stroke="#00ff41" stroke-width="0.6" opacity="0.6"/>
+  <circle cx="18" cy="14" r="2" fill="#00ff41" opacity="0.8"/>
+  <rect x="14" y="26" width="8" height="3" fill="none" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+  <rect x="16" y="29" width="4" height="10" fill="none" stroke="#00ff41" stroke-width="1" opacity="0.7"/>
+  <rect x="13" y="39" width="10" height="2.5" fill="none" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+  <line x1="13" y1="41.5" x2="5" y2="49" stroke="#00ff41" stroke-width="0.8" opacity="0.65"/>
+  <line x1="15" y1="41.5" x2="10" y2="49" stroke="#00ff41" stroke-width="0.8" opacity="0.65"/>
+  <line x1="23" y1="41.5" x2="31" y2="49" stroke="#00ff41" stroke-width="0.8" opacity="0.65"/>
+  <line x1="21" y1="41.5" x2="26" y2="49" stroke="#00ff41" stroke-width="0.8" opacity="0.65"/>
+  <line x1="18" y1="41.5" x2="18" y2="49" stroke="#00ff41" stroke-width="0.8" opacity="0.55"/>
+  <circle cx="5" cy="49" r="1.2" fill="#00ff41" opacity="0.7"/>
+  <circle cx="10" cy="49" r="1.2" fill="#00ff41" opacity="0.7"/>
+  <circle cx="31" cy="49" r="1.2" fill="#00ff41" opacity="0.7"/>
+  <circle cx="26" cy="49" r="1.2" fill="#00ff41" opacity="0.7"/>
+  <circle cx="18" cy="49" r="1.2" fill="#00ff41" opacity="0.7"/>
+</svg>
+
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">RJ<span>.bio</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#expertise">Expertise</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="dna-bg" id="dnaBg"></div>
+  <div class="genome-grid"></div>
+
+  <p class="hero-eyebrow">Molecular &amp; Cellular Biotechnology</p>
+  <h1 class="hero-name">Ramesh<br><em>Jayakumar</em></h1>
+
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Engineering life at the molecular scale — from <strong>CRISPR-Cas9 genome editing</strong> and <strong>iPSC cell culture</strong> to <strong>AI-powered bioimage analysis</strong> and <strong>metagenomic assembly</strong>.
+    </p>
+    <div class="hero-meta">
+      <p>Institution <span class="val">University of New Hampshire</span></p>
+      <p>Degree <span class="val">M.S. Mol. & Cell. Biotech</span></p>
+      <p>GPA <span class="val">3.82</span></p>
+      <p>Location <span class="val">Durham, NH</span></p>
+      <p>Status <span class="val">Open to Opportunities</span></p>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-num">// 01</span>
+    <div>
+      <div class="section-label">About</div>
+      <h2 class="section-title">Profile</h2>
+    </div>
+    <span class="section-header-right">RAMESHJ2003</span>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      A molecular biologist operating at the frontier of <em>genetic engineering</em>, <em>computational genomics</em>, and <em>AI-driven biology</em>. Trained in both wet-lab techniques and bioinformatic pipelines, with hands-on experience in CRISPR-Cas9 genome editing, mammalian iPSC culture, DNA origami nanostructure design, and LLM-powered biological image analysis.
+      <br><br>
+      From proteomics internships across India to graduate research at UNH — every experience sharpens a single mission: to understand and reprogram life at the molecular level, powered by computation. Authorized to work in the USA and open to relocation nationwide.
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-box"><div class="stat-num">3.82</div><div class="stat-label">Graduate GPA</div></div>
+      <div class="stat-box"><div class="stat-num">8+</div><div class="stat-label">Research Projects</div></div>
+      <div class="stat-box"><div class="stat-num">5</div><div class="stat-label">Internships</div></div>
+      <div class="stat-box"><div class="stat-num">60+</div><div class="stat-label">Technical Skills</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="expertise">
+  <div class="section-header reveal">
+    <span class="section-num">// 02</span>
+    <div>
+      <div class="section-label">Expertise</div>
+      <h2 class="section-title">Core Competencies</h2>
+    </div>
+  </div>
+  <div class="expertise-grid">
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">01</span>
+      <h3 class="expertise-card-title">Genetic Engineering & CRISPR</h3>
+      <p class="expertise-card-desc">CRISPR-Cas9 genome editing in mammalian systems. gRNA design, transfection optimization, clonal selection, PCR and sequencing validation. Vector cloning, bacterial transformation, codon optimization.</p>
+      <div class="tags"><span class="tag">CRISPR-Cas9</span><span class="tag">gRNA Design</span><span class="tag">PCR/qPCR</span><span class="tag">Cloning</span><span class="tag">Transfection</span></div>
+    </div>
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">02</span>
+      <h3 class="expertise-card-title">Cell Culture & iPSC Biology</h3>
+      <p class="expertise-card-desc">Mammalian cell culture — CHO, SKOV3, mESC, iPSC. Passaging, cryopreservation, karyotyping, differentiation workflows, pluripotency QC, drug response, migration, adhesion, and proliferation assays.</p>
+      <div class="tags"><span class="tag">iPSC</span><span class="tag">CHO/SKOV3</span><span class="tag">Karyotyping</span><span class="tag">Cryopreservation</span><span class="tag">Stem Cells</span></div>
+    </div>
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">03</span>
+      <h3 class="expertise-card-title">Computational Genomics</h3>
+      <p class="expertise-card-desc">End-to-end genome assembly pipelines — metagenomics, WGS, MLST typing, resistance gene detection, SNP trees, and genome annotation on HPC clusters.</p>
+      <div class="tags"><span class="tag">SPAdes</span><span class="tag">Prokka</span><span class="tag">BWA</span><span class="tag">QUAST/BUSCO</span><span class="tag">Python/Bash</span></div>
+    </div>
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">04</span>
+      <h3 class="expertise-card-title">DNA Nanotechnology</h3>
+      <p class="expertise-card-desc">Design and synthesis of 2D/3D DNA origami nanostructures using Cadnano. AFM/TEM characterization at sub-nanometer precision. Functionalization with proteins and nanoparticles for drug delivery and biosensing.</p>
+      <div class="tags"><span class="tag">DNA Origami</span><span class="tag">Cadnano</span><span class="tag">TEM/AFM</span><span class="tag">Nanofabrication</span></div>
+    </div>
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">05</span>
+      <h3 class="expertise-card-title">AI & LLM-Powered Biology</h3>
+      <p class="expertise-card-desc">LLM and computer vision pipelines for biological image analysis. Automated gel interpreters, cell morphology classifiers with RAG-powered CLI, and microscope image segmentation.</p>
+      <div class="tags"><span class="tag">LLaMA</span><span class="tag">RAG</span><span class="tag">OpenCV</span><span class="tag">Python</span><span class="tag">SSH/HPC</span></div>
+    </div>
+    <div class="expertise-card reveal">
+      <span class="expertise-card-num">06</span>
+      <h3 class="expertise-card-title">Protein Biochemistry</h3>
+      <p class="expertise-card-desc">Protein isolation, purification (affinity, IEX, SEC), quantification (Bradford, BCA, Lowry), Western blotting, SDS-PAGE, ELISA, enzyme kinetics (Vmax/Km), and AKTA chromatography systems.</p>
+      <div class="tags"><span class="tag">Western Blot</span><span class="tag">ELISA</span><span class="tag">AKTA</span><span class="tag">Kinetics</span><span class="tag">SDS-PAGE</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-num">// 03</span>
+    <div>
+      <div class="section-label">Projects</div>
+      <h2 class="section-title">Research Projects</h2>
+    </div>
+  </div>
+  <div class="projects-list">
+
+    <div class="project-row reveal">
+      <div class="project-num">01</div>
+      <div>
+        <div class="project-assoc">UNH — Cell Culture Graduate Thesis</div>
+        <h3 class="project-name">iPSC Culture & CRISPR-Cas9 Genome Editing</h3>
+        <p class="project-desc">Maintained, expanded, and characterized human iPSC cultures — routine passaging, cryopreservation, differentiation workflows, and quality assessments for pluripotency and genomic stability. Performed CRISPR-Cas9 genome editing in mammalian cell systems: gRNA design, transfection optimization, clonal selection, and validation of edits through PCR, sequencing, and functional assays.</p>
+      </div>
+      <div class="project-tags"><span class="tag">iPSC</span><span class="tag">CRISPR-Cas9</span><span class="tag">gRNA Design</span><span class="tag">PCR</span></div>
+      <div class="project-date">Aug 2025<br>Nov 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">02</div>
+      <div>
+        <div class="project-assoc">UNH — Cell Culture Graduate Thesis</div>
+        <h3 class="project-name">Mystery Cell Line Identification</h3>
+        <p class="project-desc">Given unidentified cell lines, media, and sera — identified them via karyotyping, mitotic index analysis, media and sera testing, and DNA species-specific marker PCR. Successfully identified as Metastatic Breast Adenocarcinoma cells (DMEM media + FBS serum).</p>
+      </div>
+      <div class="project-tags"><span class="tag">Karyotyping</span><span class="tag">PCR</span><span class="tag">Cell ID</span><span class="tag">Mitotic Index</span></div>
+      <div class="project-date">Aug 2025<br>Nov 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">03</div>
+      <div>
+        <div class="project-assoc">UNH — Metagenomics</div>
+        <h3 class="project-name">Barracuda sp. Mitochondrial Genome Assembly</h3>
+        <p class="project-desc">End-to-end metagenomic processing of Barracuda samples: SRA download, QC, trimming, BWA mapping to host mitochondrial references, SPAdes assembly, QUAST/BUSCO validation, and Prokka annotation. Generated complete mtDNA assemblies with Proksee visualizations for comparative genomics.</p>
+      </div>
+      <div class="project-tags"><span class="tag">Metagenomics</span><span class="tag">SPAdes</span><span class="tag">BWA</span><span class="tag">HPC</span></div>
+      <div class="project-date">Aug 2025<br>Dec 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">04</div>
+      <div>
+        <div class="project-assoc">UNH — Nanotechnology</div>
+        <h3 class="project-name">DNA Origami Nanostructure Design & Synthesis</h3>
+        <p class="project-desc">Engineered custom 2D and 3D DNA origami nanostructures using Cadnano. Optimized strand routing and scaffold stability for high-yield synthesis. Characterized via AFM and TEM. Functionalized with proteins, antibodies, and nanoparticles for targeted drug delivery and biosensing applications.</p>
+      </div>
+      <div class="project-tags"><span class="tag">DNA Origami</span><span class="tag">Cadnano</span><span class="tag">TEM/AFM</span><span class="tag">Drug Delivery</span></div>
+      <div class="project-date">Aug 2025<br>Dec 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">05</div>
+      <div>
+        <div class="project-assoc">UNH — AI & Bioimaging</div>
+        <h3 class="project-name">Automated Gel Image Analyser & Interpreter</h3>
+        <p class="project-desc">Analyzed gel images with varying DNA concentrations and ladders using LLMs, Python, and ImageJ. Automated interpretation and quantification of DNA concentrations from band positions, outputting structured Excel reports.</p>
+      </div>
+      <div class="project-tags"><span class="tag">LLM</span><span class="tag">Python</span><span class="tag">ImageJ</span><span class="tag">Excel</span></div>
+      <div class="project-date">Jun 2025<br>Aug 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">06</div>
+      <div>
+        <div class="project-assoc">UNH — AI & Bioimaging</div>
+        <h3 class="project-name">LLM-Aided Fluorescent Microscopy Analysis</h3>
+        <p class="project-desc">Developed an AI cell morphology analyzer (Deep Thought) directed by command-line interface (Ron) using static and dynamic RAG. LLM trained on fluorescent microscopic images to classify cell cycle stages and morphological characteristics. Parameter sweep with segmentation, thresholding, and gradient analysis.</p>
+      </div>
+      <div class="project-tags"><span class="tag">LLaMA</span><span class="tag">RAG</span><span class="tag">Python</span><span class="tag">Segmentation</span></div>
+      <div class="project-date">Jan 2025<br>May 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">07</div>
+      <div>
+        <div class="project-assoc">UNH — Biochemistry</div>
+        <h3 class="project-name">MDH Kinetics & Inhibition by Oxamate/Oxalate</h3>
+        <p class="project-desc">Evaluated kinetics (Vmax, Km) of Malate Dehydrogenase (MDH) and tested competitive inhibition by oxamate and oxalate — the major inhibitors of the closely related LDH — using AKTA chromatography and UV probe instrumentation. Applied protein isolation and purification techniques.</p>
+      </div>
+      <div class="project-tags"><span class="tag">AKTA</span><span class="tag">UV Probe</span><span class="tag">Enzyme Kinetics</span><span class="tag">Protein Purif.</span></div>
+      <div class="project-date">Jan 2025<br>May 2025</div>
+    </div>
+
+    <div class="project-row reveal">
+      <div class="project-num">08</div>
+      <div>
+        <div class="project-assoc">UNH — Genomics</div>
+        <h3 class="project-name">Bacterial Genome Assembly</h3>
+        <p class="project-desc">Mystery bacterial genome assembly pipeline: raw read QC and trimming, SPAdes assembly, QUAST/BUSCO quality assessment, organism identification, genome filtering, Prokka annotation, and Proksee visualization. Full Python-integrated workflow on HPC with Git BASH.</p>
+      </div>
+      <div class="project-tags"><span class="tag">SPAdes</span><span class="tag">Prokka</span><span class="tag">Python</span><span class="tag">Bash/HPC</span></div>
+      <div class="project-date">Jan 2025<br>May 2025</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-num">// 04</span>
+    <div>
+      <div class="section-label">Experience</div>
+      <h2 class="section-title">Internships & Training</h2>
+    </div>
+  </div>
+  <div class="experience-list reveal">
+    <div class="exp-row">
+      <div class="exp-date">Sep 2023 · 1 month<div class="exp-location">Coimbatore, India · On-site</div></div>
+      <div>
+        <div class="exp-company">PSG-STEP</div>
+        <h3 class="exp-role">Internship Trainee — HPLC Workshop</h3>
+        <p class="exp-desc">Hands-on 2-day workshop on HPLC instrumentation, software operation, and interpretation of analytical results. Training in chromatographic analysis and HPLC-MS techniques.</p>
+      </div>
+    </div>
+    <div class="exp-row">
+      <div class="exp-date">Jun 2023 · 1 month<div class="exp-location">Coimbatore, India · On-site</div></div>
+      <div>
+        <div class="exp-company">Accent Techno Soft</div>
+        <h3 class="exp-role">Summer Intern — Drug Design & Bioinformatics</h3>
+        <p class="exp-desc">Computational drug discovery: molecular docking with iGEMDOCK, 3D structure visualization with RasMol, drug design workflows, and bioinformatics database mining for therapeutic target identification.</p>
+      </div>
+    </div>
+    <div class="exp-row">
+      <div class="exp-date">May–Jun 2023 · 2 months<div class="exp-location">Noida, India · On-site</div></div>
+      <div>
+        <div class="exp-company">Rapture Biotech International Pvt Ltd</div>
+        <h3 class="exp-role">Summer Intern — Proteomics & Bioinformatics</h3>
+        <p class="exp-desc">Comprehensive proteomics training: Western blotting, protein expression and purification, SDS-PAGE, ELISA, protein assays, primer design, and molecular docking. Integrated wet-lab and computational workflows.</p>
+      </div>
+    </div>
+    <div class="exp-row">
+      <div class="exp-date">May 2023 · 1 month<div class="exp-location">Coimbatore, India</div></div>
+      <div>
+        <div class="exp-company">PSG-STEP</div>
+        <h3 class="exp-role">Internship Trainee — Molecular Biology & Bioprocesses</h3>
+        <p class="exp-desc">Workshop covering protein expression, lyophilizer handling, bacterial transformation, codon optimization, and HPLC-MS. Certified in molecular biology and bioprocess techniques.</p>
+      </div>
+    </div>
+    <div class="exp-row">
+      <div class="exp-date">Mar 2023 · 1 month<div class="exp-location">Coimbatore, India · Remote</div></div>
+      <div>
+        <div class="exp-company">MakeIntern</div>
+        <h3 class="exp-role">Internship Trainee — Nanobiotechnology</h3>
+        <p class="exp-desc">Nanobiotechnology workshop: synthesis of silver and gold nanoparticles, characterization of nanomaterials, and research/review paper writing practices. Certified in bio-nanoparticle synthesis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-num">// 05</span>
+    <div>
+      <div class="section-label">Education</div>
+      <h2 class="section-title">Academic Background</h2>
+    </div>
+  </div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-grade">3.82</div>
+      <div class="edu-degree">M.S. Molecular & Cellular Biotechnology</div>
+      <div class="edu-school">University of New Hampshire</div>
+      <div class="edu-meta">Jan 2025 – Dec 2025 · Durham, NH, USA<br>Protein Biochemistry Lab · Genomics & Bioinformatics · Applied Bioinformatics · Human Genetics · Cell Culture · Biochemistry of Cancer</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-degree">B.Sc. Biotechnology</div>
+      <div class="edu-school">PSG College of Arts and Science</div>
+      <div class="edu-meta">Sep 2021 – May 2024 · Coimbatore, Tamil Nadu, India</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-grade">9.5</div>
+      <div class="edu-degree">PG Diploma in Computer Applications</div>
+      <div class="edu-school">IISDPL</div>
+      <div class="edu-meta">Jan 2025 – Dec 2025<br>Fundamentals of CS · DBMS · C/C++ · Networks & Security · Software Engineering · Advanced OS & AI</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-grade">A</div>
+      <div class="edu-degree">Higher Secondary — Bio Mathematics</div>
+      <div class="edu-school">PMG Higher Secondary School</div>
+      <div class="edu-meta">Jun 2019 – May 2021 · India<br>Atal Tinkering Lab</div>
+    </div>
+  </div>
+  <div class="certs-strip reveal">
+    <div class="certs-title">Certifications & Courses</div>
+    <div class="certs-list">
+      <span class="cert-item">CRISPR-CAS System (Udemy)</span>
+      <span class="cert-item">Python Bootcamp (Udemy)</span>
+      <span class="cert-item">SQL Bootcamp (Udemy)</span>
+      <span class="cert-item">Whole Genome Sequencing (Coursera)</span>
+      <span class="cert-item">Antibiotic Stewardship</span>
+      <span class="cert-item">Astronomy: Time & Space (Coursera)</span>
+      <span class="cert-item">Anatomy: Musculoskeletal Systems</span>
+      <span class="cert-item">Intro to Nipah Virus (WHO)</span>
+      <span class="cert-item">Mpox Global Outbreak 2023 (WHO)</span>
+      <span class="cert-item">Polio Introduction (WHO)</span>
+      <span class="cert-item">BSL-1 & BSL-2 Training (UNH)</span>
+      <span class="cert-item">Bloodborne Pathogens (UNH)</span>
+      <span class="cert-item">Quantum Mechanics</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">// 06</span>
+    <div>
+      <div class="section-label">Skills</div>
+      <h2 class="section-title">Technical Arsenal</h2>
+    </div>
+  </div>
+  <div class="skills-wrap reveal">
+    <div class="skill-group">
+      <h3>Genetic & Cell Biology</h3>
+      <div class="skill-list">
+        <div class="skill-item">CRISPR-Cas9 Genome Editing</div>
+        <div class="skill-item">iPSC / Stem Cell Culture</div>
+        <div class="skill-item">PCR, qPCR, RT-PCR</div>
+        <div class="skill-item">Vector Cloning</div>
+        <div class="skill-item">Bacterial Transformation</div>
+        <div class="skill-item">Flow Cytometry</div>
+        <div class="skill-item">Immunofluorescence</div>
+        <div class="skill-item">Karyotyping</div>
+        <div class="skill-item">Transfection</div>
+        <div class="skill-item">Codon Optimization</div>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>Genomics & Bioinformatics</h3>
+      <div class="skill-list">
+        <div class="skill-item">Metagenomics</div>
+        <div class="skill-item">Genome Assembly (SPAdes)</div>
+        <div class="skill-item">Prokka / QUAST / BUSCO</div>
+        <div class="skill-item">BWA / MLST / pMLST</div>
+        <div class="skill-item">Resfinder / Plasmidfinder</div>
+        <div class="skill-item">SNP Tree / Proksee</div>
+        <div class="skill-item">Chimera X / ImageJ</div>
+        <div class="skill-item">NCBI / Ensembl / R</div>
+        <div class="skill-item">HPC / Bash / SSH / Git</div>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>AI & Programming</h3>
+      <div class="skill-list">
+        <div class="skill-item">Python</div>
+        <div class="skill-item">LLaMA / LLMs</div>
+        <div class="skill-item">RAG (Static & Dynamic)</div>
+        <div class="skill-item">OpenCV / Image Analysis</div>
+        <div class="skill-item">Jupyter Notebook</div>
+        <div class="skill-item">Anaconda</div>
+        <div class="skill-item">PostgreSQL / pgAdmin</div>
+        <div class="skill-item">R / Statistical Analysis</div>
+        <div class="skill-item">Microsoft Excel</div>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>Wet Lab & Biochemistry</h3>
+      <div class="skill-list">
+        <div class="skill-item">Western Blot / SDS-PAGE</div>
+        <div class="skill-item">ELISA / Protein Assays</div>
+        <div class="skill-item">AKTA Chromatography</div>
+        <div class="skill-item">HPLC / HPLC-MS</div>
+        <div class="skill-item">UV-Vis / Fluorescence</div>
+        <div class="skill-item">Bradford / BCA / Lowry</div>
+        <div class="skill-item">DNA Origami / Cadnano</div>
+        <div class="skill-item">TEM / AFM</div>
+        <div class="skill-item">Nanoparticle Synthesis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div id="contact">
+  <div class="contact-inner reveal">
+    <div>
+      <h2 class="contact-headline">Let's engineer something<br><em>remarkable.</em></h2>
+      <p class="contact-sub">Open to research collaborations, industry roles, and conversations at the intersection of genetic engineering, computational biology, and AI-powered biotechnology. Authorized to work in the USA — open to relocation anywhere nationwide.</p>
+    </div>
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/rameshj2003/" target="_blank" class="contact-link">
+        <div>
+          <div class="contact-link-label">LinkedIn</div>
+          <div class="contact-link-value">linkedin.com/in/rameshj2003</div>
+        </div>
+        <span class="contact-arrow">[→]</span>
+      </a>
+      <a href="mailto:rameshj22112003@gmail.com" class="contact-link">
+        <div>
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-value">rameshj22112003@gmail.com</div>
+        </div>
+        <span class="contact-arrow">[→]</span>
+      </a>
+      <a href="tel:8576565678" class="contact-link">
+        <div>
+          <div class="contact-link-label">Phone</div>
+          <div class="contact-link-value">857-656-5678</div>
+        </div>
+        <span class="contact-arrow">[→]</span>
+      </a>
+      <div class="contact-link" style="cursor:default;">
+        <div>
+          <div class="contact-link-label">Location</div>
+          <div class="contact-link-value">Durham, NH 03824</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Ramesh Jayakumar — M.S. Molecular & Cellular Biotechnology</p>
+  <p>Authorized to work in USA · Open to relocation</p>
+  <p><span class="blink">_</span> SEQUENCE RUNNING</p>
+</footer>
+
+<script>
+  // T4 PHAGE CURSOR
+  const cursor = document.getElementById('phage-cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // NAVBAR SCROLL
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 50);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // DNA SEQUENCE SCROLLING BACKGROUND
+  const bases = ['A','T','G','C'];
+  const bg = document.getElementById('dnaBg');
+  const cols = Math.ceil(window.innerWidth / 22);
+  for (let i = 0; i < cols; i++) {
+    const col = document.createElement('div');
+    col.className = 'dna-seq';
+    col.style.left = (i * 22) + 'px';
+    let seq = '';
+    const len = 80 + Math.floor(Math.random() * 80);
+    for (let j = 0; j < len; j++) {
+      seq += bases[Math.floor(Math.random() * 4)];
+      if (j % 3 === 2) seq += ' ';
+      if (j % 12 === 11) seq += '\n';
+    }
+    col.textContent = seq;
+    const dur = 18 + Math.random() * 24;
+    col.style.animationDuration = dur + 's';
+    col.style.animationDelay = (-Math.random() * dur) + 's';
+    bg.appendChild(col);
+  }
+</script>
+</body>
+</html>
